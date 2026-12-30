@@ -48,7 +48,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="wrap footer-bottom">
-          <span>© 2026 Premium Bali Travel</span>
+          <span>© 2027 Premium Bali Travel</span>
           <div>
             <a href={`/${locale}#policies`}>{copy.footer.privacy}</a>
             <a href={`/${locale}/terms`}>{copy.footer.bookingPolicy}</a>
