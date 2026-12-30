@@ -9,7 +9,8 @@ project_root="$(dirname "${script_dir}")"
 if grep -qE 'module\.exports|require\(' "${project_root}/next.config.ts"; then
   cd "${project_root}"
   echo "Host-managed next.config.ts found. Running next build..."
-  node_modules/.bin/next build
+  # Turbopack crashes on Hostinger when it starts its PostCSS child process
+  node_modules/.bin/next build --webpack
   if [[ -d .next/standalone ]]; then
     # The standalone server does not include static files by itself
     mkdir -p .next/standalone/.next
