@@ -141,6 +141,8 @@ export type PageCopy = {
     ratingLabel: string;
     ratingAria: string;
     businessName: string;
+    /** Says that the Google Maps listing and this website are one business. */
+    sameBusiness: string;
     body: string;
     facts: string[];
     cta: string;
@@ -203,9 +205,9 @@ export const pageCopy: Record<Locale, PageCopy> = {
     },
     hero: {
       eyebrow: "Premium Bali transport for families & groups",
-      title: "Your Bali Driver,",
-      emphasis: "Matched to Your Group",
-      copy: "Private transportation for families and groups of up to 15 guests. Tell us your group size, luggage and plans-we will recommend a suitable vehicle and send actual unit photos through WhatsApp.",
+      title: "Private Bali Transportation",
+      emphasis: "for Families and Groups",
+      copy: "Airport transfers, a private car with driver and Bali day tours for groups of up to 15 guests. Tell us your group size, luggage and plans-we will recommend a suitable vehicle and send actual unit photos through WhatsApp.",
       primary: "Find My Vehicle",
       secondary: "View Fleet & Prices",
       proof: ["Actual photos before booking", "Vehicle matched to luggage", "24/7 WhatsApp assistance"],
@@ -360,6 +362,7 @@ export const pageCopy: Record<Locale, PageCopy> = {
       ],
     },
     reviews: {
+      sameBusiness: "Premium Bali Travel and Khas Bali are the same business. Khas Bali - Luxury Car Rental & Premium Transport Service is our name on Google Maps.",
       eyebrow: "Google reviews",
       title: "Guest feedback",
       emphasis: "from Google Maps.",
@@ -423,9 +426,9 @@ export const pageCopy: Record<Locale, PageCopy> = {
     },
     hero: {
       eyebrow: "Transportasi premium Bali untuk keluarga & rombongan",
-      title: "Driver Bali Anda,",
-      emphasis: "Disesuaikan untuk Grup",
-      copy: "Transportasi pribadi untuk keluarga dan rombongan hingga 15 tamu. Beri tahu jumlah tamu, bagasi, dan rencana perjalanan-kami rekomendasikan kendaraan yang sesuai dan kirim foto unit aktual via WhatsApp.",
+      title: "Transportasi Pribadi di Bali",
+      emphasis: "untuk Keluarga & Rombongan",
+      copy: "Antar jemput bandara, mobil pribadi dengan sopir, dan tur harian Bali untuk rombongan hingga 15 tamu. Beri tahu jumlah tamu, bagasi, dan rencana perjalanan-kami rekomendasikan kendaraan yang sesuai dan kirim foto unit aktual via WhatsApp.",
       primary: "Cari Kendaraan",
       secondary: "Lihat Armada & Harga",
       proof: ["Foto aktual sebelum booking", "Kendaraan sesuai bagasi", "Bantuan WhatsApp 24/7"],
@@ -580,6 +583,7 @@ export const pageCopy: Record<Locale, PageCopy> = {
       ],
     },
     reviews: {
+      sameBusiness: "Premium Bali Travel dan Khas Bali adalah bisnis yang sama. Khas Bali - Luxury Car Rental & Premium Transport Service adalah nama kami di Google Maps.",
       eyebrow: "Ulasan Google",
       title: "Masukan tamu",
       emphasis: "dari Google Maps.",
@@ -802,6 +806,7 @@ pageCopy.ja = {
   },
   reviews: {
     ...pageCopy.en.reviews,
+    sameBusiness: "Premium Bali TravelとKhas Baliは同じ事業者です。Google Mapsでは「Khas Bali - Luxury Car Rental & Premium Transport Service」の名称で掲載しています。",
     eyebrow: "Googleレビュー",
     title: "ゲストの声",
     emphasis: "Google Mapsより。",
@@ -1087,6 +1092,7 @@ Object.assign(pageCopy.ko, {
   },
   reviews: {
     ...pageCopy.ko.reviews,
+    sameBusiness: 'Premium Bali Travel과 Khas Bali는 같은 업체입니다. Google 지도에는 "Khas Bali - Luxury Car Rental & Premium Transport Service"라는 이름으로 등록되어 있습니다.',
     eyebrow: "Google 리뷰",
     title: "고객 후기",
     emphasis: "Google Maps에서.",
@@ -1276,6 +1282,7 @@ Object.assign(pageCopy.zh, {
   },
   reviews: {
     ...pageCopy.zh.reviews,
+    sameBusiness: "Premium Bali Travel 与 Khas Bali 是同一家企业。我们在 Google 地图上的名称是“Khas Bali - Luxury Car Rental & Premium Transport Service”。",
     eyebrow: "Google 评价",
     title: "客人反馈",
     emphasis: "来自 Google Maps。",

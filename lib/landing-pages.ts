@@ -46,6 +46,12 @@ export const landingHeadings: Record<LandingLocale, { menu: string; faq: string;
   id: { menu: "Layanan & kendaraan", faq: "Pertanyaan yang sering ditanyakan", related: "Layanan terkait" },
 };
 
+/** Row titles of the summary at the top of each page, in the order of `summary`. */
+export const landingSummaryLabels: Record<LandingLocale, [string, string, string, string]> = {
+  en: ["Pickup", "Best for", "Duration", "How to get a quote"],
+  id: ["Penjemputan", "Cocok untuk", "Durasi", "Cara minta penawaran"],
+};
+
 type FleetName = (typeof fleet)[number][0];
 
 const alphards: FleetName[] = ["Toyota All New Alphard", "Toyota Alphard Transformer Facelift"];
@@ -87,6 +93,8 @@ type LandingText = {
   description: string;
   title: string;
   intro: string;
+  /** Pickup, best for, duration and how to get a quote. */
+  summary: [pickup: string, bestFor: string, duration: string, quote: string];
   vehiclesHeading: string;
   vehiclesNote: string;
   sections: InfoSection[];
@@ -114,12 +122,18 @@ function englishText(page: LandingPage): LandingText {
         title: "Private Bali Airport Transfer",
         intro:
           "Travel between I Gusti Ngurah Rai International Airport (DPS) and your hotel or villa in a private vehicle. Tell us how many people and suitcases you have, and we will recommend a car or van that fits both.",
+        summary: [
+          "Bali airport (DPS), or your hotel or villa for departures",
+          "Families and groups of up to 15, matched to your luggage",
+          "One-way or both directions. Drive times by area are below",
+          "Send your flight, hotel, passengers and suitcases on WhatsApp",
+        ],
         vehiclesHeading: "Vehicles for airport transfers",
         vehiclesNote:
           "Seat counts do not include space for suitcases. Transfers are quoted for your route, so the daily rates on our homepage do not apply here.",
         sections: [
           {
-            heading: "How long does the drive take?",
+            heading: "Drive times from DPS to Kuta, Seminyak, Sanur, Canggu and Ubud",
             paragraphs: [
               "The airport is in south Bali, close to Kuta. These are typical daytime driving times. Traffic, ceremonies and rain can add a lot, so allow extra time before a departing flight.",
             ],
@@ -163,7 +177,13 @@ function englishText(page: LandingPage): LandingText {
           "Rent a private car with driver in Bali for up to 12 hours, fuel included. Compare prices and seats for the Avanza, Innova, Alphard, Hiace and SUVs.",
         title: "Bali Car Rental With Driver",
         intro:
-          "Hire a private car with a professional driver for up to 12 hours. Fuel, mineral water and standard Bali routes are included, and you choose where to go.",
+          "Hire a private driver in Bali, with a car for your group, for up to 12 hours. Fuel, mineral water and standard Bali routes are included, and you choose where to go.",
+        summary: [
+          "Your hotel, villa or Bali airport (DPS)",
+          "Couples, families and groups of up to 15",
+          "Up to 12 hours a day, for one day or several",
+          "Send your date, pickup area, group size and route on WhatsApp",
+        ],
         vehiclesHeading: "Prices and seats",
         vehiclesNote: "Starting prices for up to 12 hours with driver and fuel.",
         sections: [
@@ -211,6 +231,12 @@ function englishText(page: LandingPage): LandingText {
         title: "Toyota Alphard Rental in Bali",
         intro:
           "Hire a Toyota Alphard with a professional driver for airport arrivals, family days out, weddings or business travel. We send photos of the actual car before you pay a deposit.",
+        summary: [
+          "Your hotel, villa or Bali airport (DPS)",
+          "Up to 5 passengers: families, weddings and business travel",
+          "Up to 12 hours a day. Airport transfers are quoted separately",
+          "Send your date, pickup area, luggage and preferred color on WhatsApp",
+        ],
         vehiclesHeading: "Alphard models and prices",
         vehiclesNote: "Starting prices for up to 12 hours with driver and fuel.",
         sections: [
@@ -248,6 +274,12 @@ function englishText(page: LandingPage): LandingText {
         title: "Toyota Hiace Rental in Bali",
         intro:
           "Keep your whole group in one vehicle. We arrange Toyota Hiace vans with driver for families, wedding guests, company trips and golf groups of up to 15 people.",
+        summary: [
+          "Your hotel, villa or Bali airport (DPS)",
+          "Groups of up to 15: families, wedding guests, company trips and golf",
+          "Up to 12 hours a day, for one day or several",
+          "Send your date, pickup area, group size and suitcase count on WhatsApp",
+        ],
         vehiclesHeading: "Hiace models and prices",
         vehiclesNote: "Starting prices for up to 12 hours with driver and fuel.",
         sections: [
@@ -288,6 +320,12 @@ function englishText(page: LandingPage): LandingText {
         title: "Private Ubud Day Tour",
         intro:
           "See Ubud at your own pace with a private car and driver for up to 12 hours. Use the sample route below, or send us the places you want to visit.",
+        summary: [
+          "Your hotel or villa. The sample route starts from south Bali",
+          "Couples, families and groups of up to 15",
+          "Up to 12 hours, including the drive to and from Ubud",
+          "Send your date, hotel, group size and places to visit on WhatsApp",
+        ],
         vehiclesHeading: "Choose a vehicle for your tour",
         vehiclesNote: "Starting prices per vehicle, not per person, for up to 12 hours with driver and fuel.",
         sections: [
@@ -345,12 +383,18 @@ function indonesianText(page: LandingPage): LandingText {
         title: "Antar Jemput Bandara Bali",
         intro:
           "Perjalanan pribadi antara Bandara Internasional I Gusti Ngurah Rai (DPS) dan hotel atau vila Anda. Beri tahu jumlah penumpang dan koper, lalu kami rekomendasikan mobil atau van yang muat untuk keduanya.",
+        summary: [
+          "Bandara Bali (DPS), atau hotel dan vila Anda untuk kepulangan",
+          "Keluarga dan rombongan hingga 15 orang, disesuaikan dengan koper",
+          "Sekali jalan atau dua arah. Waktu tempuh per area ada di bawah",
+          "Kirim jadwal penerbangan, hotel, jumlah penumpang, dan koper via WhatsApp",
+        ],
         vehiclesHeading: "Kendaraan untuk antar jemput bandara",
         vehiclesNote:
           "Jumlah kursi belum memperhitungkan ruang koper. Harga antar jemput dihitung sesuai rute, jadi tarif harian di halaman utama tidak berlaku di sini.",
         sections: [
           {
-            heading: "Berapa lama perjalanan dari bandara?",
+            heading: "Waktu tempuh dari bandara ke Kuta, Seminyak, Sanur, Canggu, dan Ubud",
             paragraphs: [
               "Bandara berada di Bali selatan, dekat Kuta. Berikut perkiraan waktu tempuh pada siang hari. Kemacetan, upacara adat, dan hujan bisa menambah waktu cukup banyak, jadi siapkan waktu lebih sebelum penerbangan pulang.",
             ],
@@ -395,6 +439,12 @@ function indonesianText(page: LandingPage): LandingText {
         title: "Sewa Mobil Bali dengan Sopir",
         intro:
           "Sewa mobil pribadi dengan sopir profesional hingga 12 jam. BBM, air mineral, dan rute standar Bali sudah termasuk, dan Anda bebas menentukan tujuan.",
+        summary: [
+          "Hotel, vila, atau Bandara Bali (DPS)",
+          "Pasangan, keluarga, dan rombongan hingga 15 orang",
+          "Hingga 12 jam per hari, untuk satu atau beberapa hari",
+          "Kirim tanggal, area jemput, jumlah tamu, dan rute via WhatsApp",
+        ],
         vehiclesHeading: "Harga dan jumlah kursi",
         vehiclesNote: "Harga mulai untuk pemakaian hingga 12 jam, termasuk sopir dan BBM.",
         sections: [
@@ -442,6 +492,12 @@ function indonesianText(page: LandingPage): LandingText {
         title: "Sewa Toyota Alphard di Bali",
         intro:
           "Sewa Toyota Alphard dengan sopir profesional untuk penjemputan bandara, liburan keluarga, pernikahan, atau perjalanan bisnis. Kami kirim foto unit aktual sebelum Anda membayar deposit.",
+        summary: [
+          "Hotel, vila, atau Bandara Bali (DPS)",
+          "Maksimal 5 penumpang: keluarga, pernikahan, dan perjalanan bisnis",
+          "Hingga 12 jam per hari. Antar jemput bandara dihitung terpisah",
+          "Kirim tanggal, area jemput, koper, dan warna pilihan via WhatsApp",
+        ],
         vehiclesHeading: "Model dan harga Alphard",
         vehiclesNote: "Harga mulai untuk pemakaian hingga 12 jam, termasuk sopir dan BBM.",
         sections: [
@@ -479,6 +535,12 @@ function indonesianText(page: LandingPage): LandingText {
         title: "Sewa Toyota Hiace di Bali",
         intro:
           "Satu kendaraan untuk seluruh rombongan. Kami menyediakan Toyota Hiace dengan sopir untuk keluarga, tamu pernikahan, perjalanan kantor, dan grup golf hingga 15 orang.",
+        summary: [
+          "Hotel, vila, atau Bandara Bali (DPS)",
+          "Rombongan hingga 15 orang: keluarga, tamu pernikahan, kantor, dan golf",
+          "Hingga 12 jam per hari, untuk satu atau beberapa hari",
+          "Kirim tanggal, area jemput, jumlah tamu, dan jumlah koper via WhatsApp",
+        ],
         vehiclesHeading: "Model dan harga Hiace",
         vehiclesNote: "Harga mulai untuk pemakaian hingga 12 jam, termasuk sopir dan BBM.",
         sections: [
@@ -519,6 +581,12 @@ function indonesianText(page: LandingPage): LandingText {
         title: "Tur Harian Ubud Pribadi",
         intro:
           "Jelajahi Ubud dengan santai menggunakan mobil dan sopir pribadi hingga 12 jam. Pakai contoh rute di bawah, atau kirim daftar tempat yang ingin Anda kunjungi.",
+        summary: [
+          "Hotel atau vila Anda. Contoh rute dimulai dari Bali selatan",
+          "Pasangan, keluarga, dan rombongan hingga 15 orang",
+          "Hingga 12 jam, termasuk perjalanan pergi dan pulang dari Ubud",
+          "Kirim tanggal, hotel, jumlah tamu, dan tempat tujuan via WhatsApp",
+        ],
         vehiclesHeading: "Pilih kendaraan untuk tur",
         vehiclesNote: "Harga mulai per kendaraan, bukan per orang, hingga 12 jam termasuk sopir dan BBM.",
         sections: [

@@ -8,6 +8,7 @@ import {
   landingHeadings,
   landingLabels,
   landingPages,
+  landingSummaryLabels,
 } from "../landing-pages";
 import { localeLabels, locales, seoByLocale, type Locale } from "../locales";
 import { pageCopy } from "../page-copy";
@@ -75,6 +76,7 @@ export function renderPageMarkdown(page: string, locale: Locale): string | null 
     return [
       `# ${content.title} | ${businessName}`,
       content.intro,
+      list(content.summary.map((text, index) => `${landingSummaryLabels[locale][index]}: ${text}`)),
       `## ${content.vehiclesHeading}`,
       content.vehiclesNote,
       list(content.vehicles.map(({ name, seats, price, use }) =>

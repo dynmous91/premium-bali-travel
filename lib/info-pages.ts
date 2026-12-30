@@ -44,7 +44,7 @@ export function getInfoContent(page: InfoPage, locale: Locale): InfoContent {
   const listing: InfoSection = {
     heading: label.address,
     paragraphs: [
-      copy.reviews.businessName,
+      copy.reviews.sameBusiness,
       `${address.street}, ${address.locality}, ${address.regency}, ${address.region}`,
     ],
     link: { label: "Google Maps", url: googleReviewsUrl },

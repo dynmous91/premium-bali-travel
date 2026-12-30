@@ -61,6 +61,7 @@ test("renders service and vehicle pages in the languages they are written in", a
       assert.match(html, new RegExp(`<html lang="${locale}"`));
       assert.match(html, new RegExp(`rel="canonical" href="[^"]*/${locale}/${page}"`));
       assert.equal(html.match(/<h1/g)?.length, 1);
+      assert.equal(html.match(/<dt/g)?.length, 4);
     }
   }
 

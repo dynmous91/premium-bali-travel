@@ -5,6 +5,7 @@ import {
   landingHeadings,
   landingLabels,
   landingPages,
+  landingSummaryLabels,
   type LandingLocale,
   type LandingPage,
 } from "@/lib/landing-pages";
@@ -20,6 +21,14 @@ export function LandingArticle({ page, locale }: { page: LandingPage; locale: La
     <>
       <h1>{content.title}</h1>
       <p className="info-intro">{content.intro}</p>
+      <dl className="landing-summary">
+        {content.summary.map((text, index) => (
+          <div key={text}>
+            <dt>{landingSummaryLabels[locale][index]}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
       <WhatsAppButton className="button button-gold" url={content.whatsappUrl}>{copy.faq.cta}</WhatsAppButton>
 
       <section>

@@ -15,6 +15,8 @@ function businessNodes(locale: Locale) {
       "@type": "LocalBusiness",
       "@id": businessId,
       name: businessName,
+      // Name of the same business on Google Maps
+      alternateName: pageCopy.en.reviews.businessName,
       description: pageCopy[locale].seoDescription,
       url: `${siteUrl}/`,
       logo: `${siteUrl}/logo.png`,

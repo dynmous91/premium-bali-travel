@@ -1,4 +1,7 @@
-.info-intro+.button{margin-top:14px}
+.landing-summary{border-top:1px solid var(--line);margin:26px 0}
+.landing-summary div{border-bottom:1px solid var(--line);display:grid;gap:4px 24px;grid-template-columns:170px 1fr;line-height:1.6;padding:10px 0}
+.landing-summary dt{color:var(--ink);font-weight:700}
+.landing-summary dd{color:var(--muted);margin:0}
 .landing-vehicles{display:grid;grid-template-columns:1fr 1fr;gap:32px 24px;margin-top:24px}
 .landing-vehicles img{aspect-ratio:4/3;background:var(--cream);display:block;height:auto;object-fit:cover;width:100%}
 .landing-vehicles h3{font-size:19px;margin:14px 0 6px}
@@ -13,4 +16,4 @@ h3 .card-link.card-link{color:inherit;text-decoration:underline;text-decoration-
 .service-card h3 .card-link{font:inherit;letter-spacing:inherit;text-transform:none}
 .language-menu[hidden]{display:none}
 @media(min-width:901px){.footer-grid.has-landing{gap:56px;grid-template-columns:1.6fr 1fr 1.2fr 1fr}}
-@media(max-width:480px){.landing-vehicles{grid-template-columns:1fr}}
+@media(max-width:480px){.landing-summary div{grid-template-columns:1fr}.landing-vehicles{grid-template-columns:1fr}}

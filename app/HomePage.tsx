@@ -17,6 +17,13 @@ const vehiclePage = (name: string): LandingPage | undefined => {
   if (name.includes("Hiace")) return "hiace-rental-bali";
 };
 
+const heroPhoto = "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=2000&q=75";
+
+/** The same Unsplash photo at another width, so phones do not download the desktop size. */
+const photoUrl = (url: string, width: number) => url.replace(/\bw=\d+/, `w=${width}`);
+const photoSrcSet = (url: string) =>
+  [480, 800, 1200, 1600, 2000].map((width) => `${photoUrl(url, width)} ${width}w`).join(", ");
+
 /** Links a card title to its page, in languages that have one. */
 const CardTitle = ({ locale, page, children }: { locale: Locale; page?: LandingPage; children: string }) =>
   page && isLandingLocale(locale) ? <a className="card-link" href={`/${locale}/${page}`}>{children}</a> : children;
@@ -124,10 +131,12 @@ export default function HomePage({ locale }: { locale: Locale }) {
       </header>
 
       <section className="hero" id="home">
-        <div className="hero-bg" style={{ backgroundImage: "linear-gradient(90deg,rgba(6,18,17,.95) 0%,rgba(6,18,17,.72) 45%,rgba(6,18,17,.2) 76%),url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=2000&q=88')" }} />
+        <div className="hero-bg">
+          <img src={photoUrl(heroPhoto, 1600)} srcSet={photoSrcSet(heroPhoto)} sizes="100vw" alt="" fetchPriority="high" />
+        </div>
         <div className="hero-content wrap">
           <p className="eyebrow light">{copy.hero.eyebrow}</p>
-          <h1>{copy.hero.title}<br/><em>{copy.hero.emphasis}</em></h1>
+          <h1>{copy.hero.title}{" "}<br/><em>{copy.hero.emphasis}</em></h1>
           <p className="hero-copy">{copy.hero.copy}</p>
           <div className="hero-actions"><a className="button button-gold" href="#vehicle-finder">{copy.hero.primary} <span>↓</span></a><a className="text-link light" href="#fleet">{copy.hero.secondary} ↓</a></div>
           <div className="hero-proof">{copy.hero.proof.map((item) => <span key={item}>{item}</span>)}</div>
@@ -152,13 +161,13 @@ export default function HomePage({ locale }: { locale: Locale }) {
 
       <section className="section process" id="how-it-works"><div className="wrap"><div className="section-head center"><p className="eyebrow">{copy.process.eyebrow}</p><h2>{copy.process.title}<br/><em>{copy.process.emphasis}</em></h2></div><div className="process-grid">{copy.process.items.map(([t,d], i)=><article key={t}><span>0{i+1}</span><h3>{t}</h3><p>{d}</p></article>)}</div></div></section>
 
-      <section className="section destinations"><div className="wrap"><div className="section-head split"><div><p className="eyebrow">{copy.destinations.eyebrow}</p><h2>{copy.destinations.title}<br/><em>{copy.destinations.emphasis}</em></h2></div><p>{copy.destinations.copy}</p></div><div className="destination-grid">{copy.destinations.items.map(([n,detail,img])=><article key={n} aria-label={`${n}: ${detail}`} style={{backgroundImage:`linear-gradient(180deg,transparent 35%,rgba(8,20,20,.9)),url(${img})`}}><div className="destination-caption"><h3>{n}</h3><p>{detail}</p></div></article>)}</div><p className="destination-note">{copy.destinations.note}</p></div></section>
+      <section className="section destinations"><div className="wrap"><div className="section-head split"><div><p className="eyebrow">{copy.destinations.eyebrow}</p><h2>{copy.destinations.title}<br/><em>{copy.destinations.emphasis}</em></h2></div><p>{copy.destinations.copy}</p></div><div className="destination-grid">{copy.destinations.items.map(([n,detail,img])=><article key={n} aria-label={`${n}: ${detail}`}><img src={photoUrl(img, 800)} srcSet={photoSrcSet(img)} sizes="(max-width: 620px) 82vw, (max-width: 1180px) 50vw, 590px" alt="" loading="lazy"/><div className="destination-caption"><h3>{n}</h3><p>{detail}</p></div></article>)}</div><p className="destination-note">{copy.destinations.note}</p></div></section>
 
       <section className="section details" id="policies"><div className="wrap"><div className="section-head center"><p className="eyebrow">{copy.details.eyebrow}</p><h2>{copy.details.title}<br/><em>{copy.details.emphasis}</em></h2></div><div className="detail-grid"><article><h3>{copy.details.includedTitle}</h3><ul className="tick-list">{copy.details.included.map(x=><li key={x}>✓ {x}</li>)}</ul><p className="fine">{copy.details.includedNote}</p></article><article><h3>{copy.details.costsTitle}</h3><ul>{copy.details.costs.map(x=><li key={x}>{x}</li>)}</ul></article></div><div className="charges">{copy.details.charges.map(([label,value,note])=><div key={label}><span>{label}</span><strong>{value}</strong>{note && <p>{note}</p>}</div>)}</div><p className="center fine">{copy.details.chargeNote}</p></div></section>
 
       <section className="section policy"><div className="wrap"><div className="section-head"><p className="eyebrow">{copy.policy.eyebrow}</p><h2>{copy.policy.title}<br/><em>{copy.policy.emphasis}</em></h2></div><div className="policy-grid">{copy.policy.items.map(([title,body],i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></div></section>
 
-      <section className="section reviews"><div className="wrap"><div className="section-head split"><div><p className="eyebrow">{copy.reviews.eyebrow}</p><h2>{copy.reviews.title}<br/><em>{copy.reviews.emphasis}</em></h2></div><p>{copy.reviews.copy}</p></div><div className="google-review-card"><div className="google-rating"><span>Google</span><strong>4.7</strong><div aria-label={copy.reviews.ratingAria}>★★★★★</div><small>{copy.reviews.ratingLabel}</small></div><div className="google-review-copy"><h3>{copy.reviews.businessName}</h3><p>{copy.reviews.body}</p><ul>{copy.reviews.facts.map(x=><li key={x}>{x}</li>)}</ul><a className="button button-dark" href={googleReviewsUrl} target="_blank" rel="noreferrer">{copy.reviews.cta} ↗</a></div></div></div></section>
+      <section className="section reviews"><div className="wrap"><div className="section-head split"><div><p className="eyebrow">{copy.reviews.eyebrow}</p><h2>{copy.reviews.title}<br/><em>{copy.reviews.emphasis}</em></h2></div><p>{copy.reviews.copy}</p></div><div className="google-review-card"><div className="google-rating"><span>Google</span><strong>4.7</strong><div aria-label={copy.reviews.ratingAria}>★★★★★</div><small>{copy.reviews.ratingLabel}</small></div><div className="google-review-copy"><h3>{copy.reviews.businessName}</h3><p>{copy.reviews.sameBusiness}</p><p>{copy.reviews.body}</p><ul>{copy.reviews.facts.map(x=><li key={x}>{x}</li>)}</ul><a className="button button-dark" href={googleReviewsUrl} target="_blank" rel="noreferrer">{copy.reviews.cta} ↗</a></div></div></div></section>
 
       <section className="section faq" id="faq"><div className="wrap faq-layout"><div className="faq-title"><p className="eyebrow">{copy.faq.eyebrow}</p><h2>{copy.faq.title}<br/><em>{copy.faq.emphasis}</em></h2><p>{copy.faq.copy}</p><a className="text-link" {...whatsappLinkProps(wa)}>{copy.faq.cta} ↗</a></div><div>{copy.faq.items.map(([q,a],i)=><details key={q} open={i===0}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></div></section>
 

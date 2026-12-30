@@ -7,4 +7,9 @@
 @media(max-width:900px){.finder-layout{grid-template-columns:1fr;gap:44px}.finder-copy{position:static}}
 @media(max-width:620px){.vehicle-finder{padding:68px 0}.finder-form{padding:22px 18px}.choice-grid,.choice-grid.three,.color-grid{grid-template-columns:1fr 1fr}.choice-grid button,.color-grid button{min-height:48px}.finder-copy h2{font-size:42px}}
 
-.destination-grid .destination-caption{position:absolute;left:20px;right:20px;bottom:18px}.destination-grid .destination-caption h3{position:static;margin:0 0 4px}.destination-grid .destination-caption p{margin:0;color:rgba(255,255,255,.78);font-size:11px;line-height:1.4}.destination-note{margin:18px auto 0;max-width:760px;text-align:center;font-size:11px}
+.destination-grid .destination-caption{position:absolute;z-index:1;left:20px;right:20px;bottom:18px}.destination-grid .destination-caption h3{position:static;margin:0 0 4px}.destination-grid .destination-caption p{margin:0;color:rgba(255,255,255,.78);font-size:11px;line-height:1.4}.destination-note{margin:18px auto 0;max-width:760px;text-align:center;font-size:11px}
+/* .text-link comes later than .light in globals.css and would make this link dark on the dark photo */
+.text-link.light{color:#f2d19c}
+@media(max-width:620px){.hero h1{font-size:clamp(40px,14vw,58px)}}
+/* The photo zoom starts larger than the screen and would let phones scroll sideways */
+.hero{overflow:hidden}
