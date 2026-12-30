@@ -1,111 +1,12 @@
 "use client";
 
-import { type MouseEvent, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { SiteFooter } from "@/components/SiteFooter";
+import { googleReviewsUrl, whatsapp } from "@/lib/business";
+import { fleet, formatDisplayPrice } from "@/lib/fleet";
 import { localeLabels, locales, type Locale } from "@/lib/locales";
 import { pageCopy } from "@/lib/page-copy";
-
-const whatsapp = (message: string) => `https://wa.me/6281244444268?text=${encodeURIComponent(message)}`;
-const googleReviewsUrl = "https://www.google.com/maps/place/Khas+Bali+-+Luxury+Car+Rental+%26+Premium+Transport+Service/@-8.7179025,115.1808644,17z/data=!4m8!3m7!1s0x2dd247b3caecb35b:0xb7688bf1404b25b!8m2!3d-8.7179078!4d115.1857353!9m1!1b1!16s%2Fg%2F11vs_w10gh?entry=ttu&g_ep=EgoyMDI2MDcxNS4wIKXMDSoASAFQAw%3D%3D";
-
-const whatsappLinkProps = (url: string) => ({
-  href: url,
-  rel: "noreferrer",
-  target: "_blank",
-  onClick: () => {
-    if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
-      (window as any).gtag("event", "conversion", {
-        send_to: "AW-18334126641/IASWCLrBk_4cELGksqZE",
-      });
-    }
-  },
-});
-
-const formatMarkedUpPrice = (price: string) => {
-  const basePrice = Number(price.replaceAll(",", ""));
-
-  return `IDR ${new Intl.NumberFormat("en-US").format(basePrice)}`;
-};
-const internationalPriceConfig: Partial<Record<Locale, {
-  currency: string;
-  idrPerUnit: number;
-  locale: string;
-  priceRange: string;
-  step: number;
-}>> = {
-  en: { currency: "USD", idrPerUnit: 17944, locale: "en-US", priceRange: "USD 44 - USD 200", step: 1 },
-  ja: { currency: "JPY", idrPerUnit: 111.8727, locale: "ja-JP", priceRange: "JPY 7,100 - JPY 32,100", step: 100 },
-  ko: { currency: "KRW", idrPerUnit: 12.27, locale: "ko-KR", priceRange: "KRW 64,000 - KRW 293,000", step: 1000 },
-  zh: { currency: "CNY", idrPerUnit: 2679.32, locale: "zh-CN", priceRange: "CNY 300 - CNY 1,340", step: 10 },
-};
-const formatDisplayPrice = (price: string, locale: Locale) => {
-  const basePrice = Number(price.replaceAll(",", ""));
-  const config = internationalPriceConfig[locale];
-
-  if (!config) {
-    return formatMarkedUpPrice(price);
-  }
-
-  const converted = (basePrice * 1.12) / config.idrPerUnit;
-  const rounded = Math.ceil(converted / config.step) * config.step;
-
-  return new Intl.NumberFormat(config.locale, {
-    currency: config.currency,
-    maximumFractionDigits: 0,
-    style: "currency",
-  }).format(rounded);
-};
-
-const fleet = [
-  ["Toyota All New Alphard", "luxury", "5", "3,200,000", "/fleet/all-new-alphard.png"],
-  ["Toyota Alphard Transformer Facelift", "luxury", "5", "2,200,000", "/fleet/alphard-transformer-facelift.png"],
-  ["Toyota Hiace Premio Luxury", "van", "9", "2,500,000", "/fleet/hiace-premio-luxury.png"],
-  ["President Suite Hiace", "van", "confirm", "quote", "/fleet/president-suite-hiace.png"],
-  ["Toyota Hiace Commuter Luxury", "van", "confirm", "2,000,000", "/fleet/hiace-commuter-luxury.png"],
-  ["Toyota Hiace Premio Standard", "van", "10", "1,500,000", "/fleet/hiace-premio-standard.png"],
-  ["Toyota Hiace Commuter Standard", "van", "15", "1,100,000", "/fleet/hiace-commuter-standard.png"],
-  ["Isuzu ELF NLR Microbus Short", "bus", "12", "900,000", "/fleet/isuzu-elf-nlr-short.png"],
-  ["Toyota Kijang Innova Zenix G", "mpv", "7", "1,200,000", "/fleet/zenix-g.png"],
-  ["Toyota Kijang Innova Zenix Q HEV", "mpv", "7", "1,400,000", "/fleet/zenix-q-hev.png"],
-  ["Toyota Kijang Innova Reborn", "mpv", "7", "900,000", "/fleet/innova-reborn.png"],
-  ["Toyota Fortuner", "suv", "6", "1,500,000", "/fleet/fortuner.png"],
-  ["Mitsubishi Pajero Sport", "suv", "6", "1,500,000", "/fleet/pajero-sport.png"],
-  ["Toyota All New Avanza / Daihatsu All New Xenia", "mpv", "7", "700,000", "/fleet/avanza-xenia.png"],
-] as const;
-
-const getStructuredData = (locale: Locale) => ({
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "LocalBusiness",
-      "@id": "#business",
-      name: "Premium Bali Travel",
-      description: pageCopy[locale].seoDescription,
-      areaServed: "Bali, Indonesia",
-      telephone: "+6281244444268",
-      priceRange: locale === "id" ? "IDR 700,000 - IDR 3,200,000" : internationalPriceConfig[locale]?.priceRange,
-      openingHours: "Mo-Su 00:00-23:59",
-      serviceType: [
-        "Private car with driver",
-        "Bali airport transfer",
-        "Custom Bali day tour",
-        "Multi-day Bali transportation",
-      ],
-      sameAs: [googleReviewsUrl],
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "#faq",
-      mainEntity: pageCopy[locale].faq.items.slice(0, 6).map(([question, answer]) => ({
-        "@type": "Question",
-        name: question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: answer,
-        },
-      })),
-    },
-  ],
-});
+import { whatsappLinkProps } from "@/lib/whatsapp-link";
 
 const BenefitIcon = ({ type }: { type: string }) => {
   if (type === "vehicle") {
@@ -169,11 +70,6 @@ export default function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData(locale)) }}
-      />
-      
       <header className="site-header">
         <a className="brand logo-brand" href={`/${locale}#home`} aria-label="Premium Bali Travel">
           <img src="/logo-mark.png" alt="" aria-hidden="true" />
@@ -257,8 +153,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
 
       <section className="final-cta"><div className="wrap center"><p className="eyebrow light">{copy.finalCta.eyebrow}</p><h2>{copy.finalCta.title}<br/><em>{copy.finalCta.emphasis}</em></h2><p>{copy.finalCta.copy}</p><a className="button button-gold" href="#vehicle-finder">{copy.finalCta.cta} ↑</a></div></section>
 
-      <footer><div className="wrap footer-grid"><div><a className="brand light logo-brand footer-logo" href={`/${locale}#home`} aria-label="Premium Bali Travel"><img src="/logo-mark.png" alt="" aria-hidden="true" /><span><em>Premium</em> Bali Travel</span></a><p>{copy.footer.copy}</p></div><div><h4>{copy.footer.explore}</h4>{copy.nav.slice(1).map((x,i)=>{ const ids=["services","fleet","how-it-works","policies","faq"]; return <a key={x} href={`#${ids[i]}`}>{x}</a>; })}</div><div><h4>{copy.footer.contact}</h4><a {...whatsappLinkProps(wa)}>+62 812-4444-4268</a><span>{copy.footer.hours}</span></div></div><div className="wrap footer-bottom"><span>© 2026 Premium Bali Travel</span><div><a href="#policies">{copy.footer.privacy}</a><a href="#policies">{copy.footer.bookingPolicy}</a></div></div></footer>
-      <a className="floating-wa" {...whatsappLinkProps(wa)} aria-label={copy.footer.floatingAria}>{copy.footer.floating}</a>
+      <SiteFooter locale={locale} />
     </main>
   );
 }

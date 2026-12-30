@@ -1,0 +1,13 @@
+.info-header{justify-content:space-between}
+.info-page{width:min(760px,calc(100% - 48px));margin:auto;padding:150px 0 90px}
+.info-page h1{color:var(--ink);font-size:clamp(42px,6vw,72px);line-height:1}
+.info-page h2{font-size:clamp(23px,2.6vw,29px);line-height:1.2;letter-spacing:-.02em;margin:0 0 12px}
+.info-page section{margin-top:44px}
+.info-page p{margin:0 0 14px}
+.info-page .info-intro{font-size:18px;margin-top:22px}
+.info-page ul{list-style:none;margin:0 0 16px;padding:0}
+.info-page li{border-bottom:1px solid var(--line);color:var(--muted);line-height:1.6;padding:10px 0}
+.info-languages{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:20px;margin-top:60px;padding-top:24px}
+.info-languages a{color:var(--muted);font-size:14px}
+.info-languages a[aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+@media(max-width:620px){.info-page{width:calc(100% - 32px);padding:110px 0 64px}}

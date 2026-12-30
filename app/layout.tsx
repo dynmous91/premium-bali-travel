@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { WebMcpTools } from "@/components/WebMcpTools";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 import "./fleet-images.css";
 import "./conversion.css";
+import "./info-page.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -68,6 +70,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           ></iframe>
         </noscript>
         {children}
+        <WebMcpTools />
       </body>
     </html>
   );

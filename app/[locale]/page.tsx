@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HomePage from "../HomePage";
+import { JsonLd } from "@/components/JsonLd";
 import {
   isLocale,
   languageAlternates,
@@ -9,6 +10,7 @@ import {
   seoByLocale,
   type Locale,
 } from "@/lib/locales";
+import { homeJsonLd } from "@/lib/structured-data";
 
 type LocalePageProps = {
   params: Promise<{
@@ -84,5 +86,10 @@ export default async function LocalePage({ params }: LocalePageProps) {
     notFound();
   }
 
-  return <HomePage locale={locale} />;
+  return (
+    <>
+      <JsonLd data={homeJsonLd(locale)} />
+      <HomePage locale={locale} />
+    </>
+  );
 }
