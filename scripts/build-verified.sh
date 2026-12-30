@@ -3,6 +3,22 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Hostinger wraps next.config.ts in a CommonJS file that sets output: "standalone",
+# then deploys .next/standalone. Only Next.js can produce that, so skip vinext there.
+project_root="$(dirname "${script_dir}")"
+if grep -qE 'module\.exports|require\(' "${project_root}/next.config.ts"; then
+  cd "${project_root}"
+  echo "Host-managed next.config.ts found. Running next build..."
+  node_modules/.bin/next build
+  if [[ -d .next/standalone ]]; then
+    # The standalone server does not include static files by itself
+    mkdir -p .next/standalone/.next
+    cp -R public .next/standalone/
+    cp -R .next/static .next/standalone/.next/
+  fi
+  exit 0
+fi
+
 if [[ "${SITES_ENV_READY:-}" != "1" ]]; then
   exec "${script_dir}/sites-env.sh" -- "$0" "$@"
 fi
@@ -23,6 +39,6 @@ timeout \
   --signal=TERM \
   --kill-after="${SITES_BUILD_KILL_AFTER:-10s}" \
   "${SITES_BUILD_TIMEOUT:-3m}" \
-  node --import "${script_dir}/commonjs-shim.mjs" "${vinext}" build
+  "${vinext}" build
 
 "${script_dir}/validate-artifact.sh"
