@@ -23,6 +23,6 @@ timeout \
   --signal=TERM \
   --kill-after="${SITES_BUILD_KILL_AFTER:-10s}" \
   "${SITES_BUILD_TIMEOUT:-3m}" \
-  node --import "${script_dir}/require-shim.mjs" "${vinext}" build
+  node --import "${script_dir}/commonjs-shim.mjs" "${vinext}" build
 
 "${script_dir}/validate-artifact.sh"
