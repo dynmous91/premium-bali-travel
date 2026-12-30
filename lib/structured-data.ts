@@ -1,6 +1,7 @@
 import { address, businessName, googleReviewsUrl, phone, whatsapp } from "./business";
 import { fleet, getDisplayPrice, internationalPriceConfig } from "./fleet";
 import { getInfoContent, type InfoPage } from "./info-pages";
+import { getLandingContent, type LandingLocale, type LandingPage } from "./landing-pages";
 import type { Locale } from "./locales";
 import { pageCopy } from "./page-copy";
 import { siteUrl } from "./site";
@@ -127,6 +128,45 @@ export function infoJsonLd(page: InfoPage, locale: Locale) {
         inLanguage: locale,
         isPartOf: { "@id": websiteId },
         about: { "@id": businessId },
+      },
+    ],
+  };
+}
+
+export function landingJsonLd(page: LandingPage, locale: LandingLocale) {
+  const { title, description, faq, label, vehicles } = getLandingContent(page, locale);
+  const url = `${siteUrl}/${locale}/${page}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...businessNodes(locale),
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: title,
+        description,
+        url,
+        image: `${siteUrl}${vehicles[0].image}`,
+        areaServed: { "@type": "AdministrativeArea", name: "Bali, Indonesia" },
+        provider: { "@id": businessId },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: businessName, item: `${siteUrl}/${locale}` },
+          { "@type": "ListItem", position: 2, name: label, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage: locale,
+        mainEntity: faq.map(([question, answer]) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
       },
     ],
   };

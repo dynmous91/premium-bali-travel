@@ -1,0 +1,16 @@
+.info-intro+.button{margin-top:14px}
+.landing-vehicles{display:grid;grid-template-columns:1fr 1fr;gap:32px 24px;margin-top:24px}
+.landing-vehicles img{aspect-ratio:4/3;background:var(--cream);display:block;height:auto;object-fit:cover;width:100%}
+.landing-vehicles h3{font-size:19px;margin:14px 0 6px}
+.landing-vehicles p{font-size:14px;margin:0}
+.landing-vehicles .landing-facts{border-top:1px solid var(--line);color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;margin-top:12px;padding-top:12px}
+.info-page .landing-disclaimer{font-size:13px;margin-top:28px}
+.landing-question{border-top:1px solid var(--line);padding:18px 0 6px}
+.landing-question h3{font-size:18px;margin:0 0 8px}
+.landing-question+.button{margin-top:18px}
+.landing-related a{color:var(--ink);font-weight:700}
+h3 .card-link.card-link{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:5px}
+.service-card h3 .card-link{font:inherit;letter-spacing:inherit;text-transform:none}
+.language-menu[hidden]{display:none}
+@media(min-width:901px){.footer-grid.has-landing{gap:56px;grid-template-columns:1.6fr 1fr 1.2fr 1fr}}
+@media(max-width:480px){.landing-vehicles{grid-template-columns:1fr}}

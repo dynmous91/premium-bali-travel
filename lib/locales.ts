@@ -98,5 +98,5 @@ export const seoByLocale: Record<
 export const isLocale = (value: string): value is Locale =>
   locales.includes(value as Locale);
 
-export const languageAlternates = (basePath = "") =>
-  Object.fromEntries(locales.map((locale) => [locale, `/${locale}${basePath}`]));
+export const languageAlternates = (basePath = "", available: readonly Locale[] = locales) =>
+  Object.fromEntries(available.map((locale) => [locale, `/${locale}${basePath}`]));

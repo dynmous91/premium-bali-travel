@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { WebMcpTools } from "@/components/WebMcpTools";
+import { defaultLocale, isLocale } from "@/lib/locales";
 import { siteUrl } from "@/lib/site";
-import "./globals.css";
-import "./fleet-images.css";
-import "./conversion.css";
-import "./info-page.css";
+import "../globals.css";
+import "../fleet-images.css";
+import "../conversion.css";
+import "../info-page.css";
+import "../landing-page.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -30,13 +32,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }>) {
+  const { locale } = await params;
+
   return (
-    <html lang="en">
+    <html lang={isLocale(locale) ? locale : defaultLocale}>
       <head>
         <script
           dangerouslySetInnerHTML={{

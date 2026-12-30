@@ -2,6 +2,7 @@
 
 import { phoneDisplay, whatsapp } from "@/lib/business";
 import { infoPageLabels, infoPages } from "@/lib/info-pages";
+import { isLandingLocale, landingHeadings, landingLabels, landingPages } from "@/lib/landing-pages";
 import type { Locale } from "@/lib/locales";
 import { pageCopy } from "@/lib/page-copy";
 import { whatsappLinkProps } from "@/lib/whatsapp-link";
@@ -15,10 +16,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <>
       <footer>
-        <div className="wrap footer-grid">
+        <div className={isLandingLocale(locale) ? "wrap footer-grid has-landing" : "wrap footer-grid"}>
           <div>
             <a className="brand light logo-brand footer-logo" href={`/${locale}#home`} aria-label="Premium Bali Travel">
-              <img src="/logo-mark.png" alt="" aria-hidden="true" />
+              <img src="/logo-mark.webp" alt="" aria-hidden="true" />
               <span><em>Premium</em> Bali Travel</span>
             </a>
             <p>{copy.footer.copy}</p>
@@ -29,6 +30,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <a key={item} href={`/${locale}#${sectionIds[index]}`}>{item}</a>
             ))}
           </div>
+          {isLandingLocale(locale) && (
+            <div>
+              <h4>{landingHeadings[locale].menu}</h4>
+              {landingPages.map((page) => (
+                <a key={page} href={`/${locale}/${page}`}>{landingLabels[locale][page]}</a>
+              ))}
+            </div>
+          )}
           <div>
             <h4>{copy.footer.contact}</h4>
             <a {...whatsappLinkProps(wa)}>{phoneDisplay}</a>

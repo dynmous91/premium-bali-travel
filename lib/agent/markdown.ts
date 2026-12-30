@@ -1,6 +1,14 @@
 import { businessName, phone, whatsapp } from "../business";
 import { fleet, formatDisplayPrice } from "../fleet";
-import { getInfoContent, infoPageLabels, infoPages, isInfoPage } from "../info-pages";
+import { getInfoContent, infoPageLabels, infoPages, isInfoPage, type InfoSection } from "../info-pages";
+import {
+  getLandingContent,
+  isLandingLocale,
+  isLandingPage,
+  landingHeadings,
+  landingLabels,
+  landingPages,
+} from "../landing-pages";
 import { localeLabels, locales, seoByLocale, type Locale } from "../locales";
 import { pageCopy } from "../page-copy";
 import { siteUrl } from "../site";
@@ -8,7 +16,20 @@ import { siteUrl } from "../site";
 const list = (items: string[]) => items.map((item) => `- ${item}`).join("\n");
 
 const pageLinks = (locale: Locale) =>
-  list(infoPages.map((page) => `[${infoPageLabels[locale][page]}](${siteUrl}/${locale}/${page})`));
+  list([
+    ...(isLandingLocale(locale)
+      ? landingPages.map((page) => `[${landingLabels[locale][page]}](${siteUrl}/${locale}/${page})`)
+      : []),
+    ...infoPages.map((page) => `[${infoPageLabels[locale][page]}](${siteUrl}/${locale}/${page})`),
+  ]);
+
+const sectionLines = (sections: InfoSection[]) =>
+  sections.flatMap((section) => [
+    `## ${section.heading}`,
+    ...(section.items ? [list(section.items)] : []),
+    ...(section.paragraphs ?? []),
+    ...(section.link ? [`[${section.link.label}](${section.link.url})`] : []),
+  ]);
 
 function homeMarkdown(locale: Locale) {
   const copy = pageCopy[locale];
@@ -47,6 +68,24 @@ function homeMarkdown(locale: Locale) {
 /** Markdown version of a page, or null if there is no such page. */
 export function renderPageMarkdown(page: string, locale: Locale): string | null {
   if (page === "home") return homeMarkdown(locale);
+
+  if (isLandingPage(page) && isLandingLocale(locale)) {
+    const content = getLandingContent(page, locale);
+
+    return [
+      `# ${content.title} | ${businessName}`,
+      content.intro,
+      `## ${content.vehiclesHeading}`,
+      content.vehiclesNote,
+      list(content.vehicles.map(({ name, seats, price, use }) =>
+        `**${name}**: ${[seats, price, use].filter(Boolean).join(". ")}`)),
+      ...sectionLines(content.sections),
+      `## ${landingHeadings[locale].faq}`,
+      ...content.faq.map(([question, answer]) => `### ${question}\n\n${answer}`),
+      `[${pageCopy[locale].faq.cta}](${content.whatsappUrl})`,
+    ].join("\n\n") + "\n";
+  }
+
   if (!isInfoPage(page)) return null;
 
   const { title, intro, sections } = getInfoContent(page, locale);
@@ -54,12 +93,7 @@ export function renderPageMarkdown(page: string, locale: Locale): string | null 
   return [
     `# ${title} | ${businessName}`,
     intro,
-    ...sections.flatMap((section) => [
-      `## ${section.heading}`,
-      ...(section.items ? [list(section.items)] : []),
-      ...(section.paragraphs ?? []),
-      ...(section.link ? [`[${section.link.label}](${section.link.url})`] : []),
-    ]),
+    ...sectionLines(sections),
   ].join("\n\n") + "\n";
 }
 
@@ -75,6 +109,7 @@ Pages return Markdown when requested with "Accept: text/markdown".
 ## Pages
 
 - [Home](${siteUrl}/en): services, fleet with prices, booking steps, policies and FAQs
+${list(landingPages.map((page) => `[${landingLabels.en[page]}](${siteUrl}/en/${page}): ${getLandingContent(page, "en").description}`))}
 - [About](${siteUrl}/en/about): who we are and what we arrange
 - [Contact](${siteUrl}/en/contact): WhatsApp, hours and address
 - [Terms](${siteUrl}/en/terms): deposit, cancellation, inclusions and extra charges

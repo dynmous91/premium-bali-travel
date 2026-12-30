@@ -4,9 +4,22 @@ import { useMemo, useState } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { googleReviewsUrl, whatsapp } from "@/lib/business";
 import { fleet, formatDisplayPrice } from "@/lib/fleet";
+import { isLandingLocale, type LandingPage } from "@/lib/landing-pages";
 import { localeLabels, locales, type Locale } from "@/lib/locales";
 import { pageCopy } from "@/lib/page-copy";
 import { whatsappLinkProps } from "@/lib/whatsapp-link";
+
+/** Pages for the first three services; multi-day transport has none. */
+const servicePages: LandingPage[] = ["car-rental-with-driver", "airport-transfer", "ubud-day-tour"];
+
+const vehiclePage = (name: string): LandingPage | undefined => {
+  if (name.includes("Alphard")) return "alphard-rental-bali";
+  if (name.includes("Hiace")) return "hiace-rental-bali";
+};
+
+/** Links a card title to its page, in languages that have one. */
+const CardTitle = ({ locale, page, children }: { locale: Locale; page?: LandingPage; children: string }) =>
+  page && isLandingLocale(locale) ? <a className="card-link" href={`/${locale}/${page}`}>{children}</a> : children;
 
 const BenefitIcon = ({ type }: { type: string }) => {
   if (type === "vehicle") {
@@ -72,7 +85,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
     <main>
       <header className="site-header">
         <a className="brand logo-brand" href={`/${locale}#home`} aria-label="Premium Bali Travel">
-          <img src="/logo-mark.png" alt="" aria-hidden="true" />
+          <img src="/logo-mark.webp" alt="" aria-hidden="true" />
           <span><em>Premium</em> Bali Travel</span>
         </a>
         <nav className={menu ? "nav open" : "nav"}>
@@ -92,21 +105,19 @@ export default function HomePage({ locale }: { locale: Locale }) {
             <span className="language-name">{localeLabels[locale]}</span>
             <span className="language-arrow">⌄</span>
           </button>
-          {languageOpen && (
-            <div className="language-menu">
-              {locales.map((item) => (
-                <a
-                  className={item === locale ? "active" : ""}
-                  href={`/${item}`}
-                  hrefLang={item}
-                  key={item}
-                >
-                  <span>{item.toUpperCase()}</span>
-                  {localeLabels[item]}
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="language-menu" hidden={!languageOpen}>
+            {locales.map((item) => (
+              <a
+                className={item === locale ? "active" : ""}
+                href={`/${item}`}
+                hrefLang={item}
+                key={item}
+              >
+                <span>{item.toUpperCase()}</span>
+                {localeLabels[item]}
+              </a>
+            ))}
+          </div>
         </div>
         <a className="button button-dark header-cta" {...whatsappLinkProps(wa)}>{copy.cta}</a>
         <button className="menu" aria-label="Toggle navigation" onClick={() => setMenu(!menu)}>{menu ? "×" : "☰"}</button>
@@ -133,9 +144,9 @@ export default function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="section services" id="services"><div className="wrap"><div className="section-head"><p className="eyebrow">{copy.servicesSection.eyebrow}</p><h2>{copy.servicesSection.title}<br/><em>{copy.servicesSection.emphasis}</em></h2></div><div className="service-grid">{copy.servicesSection.items.map((s) => <article className="service-card" key={s.title}><span className="number">{s.n}</span><h3>{s.title}</h3><p>{s.desc}</p><ul>{s.points.map(p => <li key={p}>{p}</li>)}</ul><a {...whatsappLinkProps(wa)}>{s.cta} ↗</a></article>)}</div></div></section>
+      <section className="section services" id="services"><div className="wrap"><div className="section-head"><p className="eyebrow">{copy.servicesSection.eyebrow}</p><h2>{copy.servicesSection.title}<br/><em>{copy.servicesSection.emphasis}</em></h2></div><div className="service-grid">{copy.servicesSection.items.map((s, i) => <article className="service-card" key={s.title}><span className="number">{s.n}</span><h3><CardTitle locale={locale} page={servicePages[i]}>{s.title}</CardTitle></h3><p>{s.desc}</p><ul>{s.points.map(p => <li key={p}>{p}</li>)}</ul><a {...whatsappLinkProps(wa)}>{s.cta} ↗</a></article>)}</div></div></section>
 
-      <section className="section fleet" id="fleet"><div className="wrap"><div className="section-head split"><div><p className="eyebrow">{copy.fleetSection.eyebrow}</p><h2>{copy.fleetSection.title}<br/><em>{copy.fleetSection.emphasis}</em></h2></div><p>{copy.fleetSection.copy}</p></div><div className="filters" role="group" aria-label={copy.fleetSection.filterAria}>{categories.map(([id,label]) => <button className={filter === id ? "active" : ""} onClick={() => setFilter(id)} key={id}>{label}</button>)}</div><div className="fleet-grid">{visibleFleet.map(([name, category, seats, price, image]) => { const index = fleet.findIndex(v => v[0] === name); const labels = copy.fleetSection.items.labels; const categoryLabel = copy.fleetSection.items.categories[category]; const displayName = copy.fleetSection.items.names[index] ?? name; const seatLabel = seats === "confirm" ? labels.confirmSeats : `${seats} ${labels.seats}`; const priceLabel = price === "quote" ? labels.requestQuotation : formatDisplayPrice(price, locale); const contact = name === "President Suite Hiace" ? presidentWa : whatsapp(copy.wa.fleet(displayName)); const priceNote = price === "quote" ? labels.confirmAvailability : locale === "id" ? labels.upTo12Hours : `${labels.upTo12Hours} · ${labels.taxIncluded}`; return <article className="fleet-card" key={name}><div className="vehicle-photo"><img src={image} alt={`${displayName} - ${labels.displayReferenceAlt}`} loading="lazy"/><span>{categoryLabel}</span><small>{labels.displayReference}</small></div><div className="fleet-body"><div className="fleet-top"><span className="tag">{categoryLabel}</span><span className="seats">{seatLabel}</span></div><h3>{displayName}</h3><p>{copy.fleetSection.items.uses[index]}</p><div className="price"><small>{price === "quote" ? labels.price : labels.from}</small><strong>{priceLabel}</strong><span>{priceNote}</span></div><a className="button button-outline" {...whatsappLinkProps(contact)}>{labels.actualPhotosCta}</a></div></article>; })}</div><p className="fleet-disclaimer"><strong>{copy.fleetSection.items.labels.disclaimerTitle}</strong> {copy.fleetSection.items.labels.disclaimer}</p></div></section>
+      <section className="section fleet" id="fleet"><div className="wrap"><div className="section-head split"><div><p className="eyebrow">{copy.fleetSection.eyebrow}</p><h2>{copy.fleetSection.title}<br/><em>{copy.fleetSection.emphasis}</em></h2></div><p>{copy.fleetSection.copy}</p></div><div className="filters" role="group" aria-label={copy.fleetSection.filterAria}>{categories.map(([id,label]) => <button className={filter === id ? "active" : ""} onClick={() => setFilter(id)} key={id}>{label}</button>)}</div><div className="fleet-grid">{visibleFleet.map(([name, category, seats, price, image]) => { const index = fleet.findIndex(v => v[0] === name); const labels = copy.fleetSection.items.labels; const categoryLabel = copy.fleetSection.items.categories[category]; const displayName = copy.fleetSection.items.names[index] ?? name; const seatLabel = seats === "confirm" ? labels.confirmSeats : `${seats} ${labels.seats}`; const priceLabel = price === "quote" ? labels.requestQuotation : formatDisplayPrice(price, locale); const contact = name === "President Suite Hiace" ? presidentWa : whatsapp(copy.wa.fleet(displayName)); const priceNote = price === "quote" ? labels.confirmAvailability : locale === "id" ? labels.upTo12Hours : `${labels.upTo12Hours} · ${labels.taxIncluded}`; return <article className="fleet-card" key={name}><div className="vehicle-photo"><img src={image} alt={`${displayName} - ${labels.displayReferenceAlt}`} loading="lazy"/><span>{categoryLabel}</span><small>{labels.displayReference}</small></div><div className="fleet-body"><div className="fleet-top"><span className="tag">{categoryLabel}</span><span className="seats">{seatLabel}</span></div><h3><CardTitle locale={locale} page={vehiclePage(name)}>{displayName}</CardTitle></h3><p>{copy.fleetSection.items.uses[index]}</p><div className="price"><small>{price === "quote" ? labels.price : labels.from}</small><strong>{priceLabel}</strong><span>{priceNote}</span></div><a className="button button-outline" {...whatsappLinkProps(contact)}>{labels.actualPhotosCta}</a></div></article>; })}</div><p className="fleet-disclaimer"><strong>{copy.fleetSection.items.labels.disclaimerTitle}</strong> {copy.fleetSection.items.labels.disclaimer}</p></div></section>
 
       <section className="section guidance"><div className="wrap guidance-grid"><div><p className="eyebrow">{copy.guidance.eyebrow}</p><h2>{copy.guidance.title}<br/><em>{copy.guidance.emphasis}</em></h2><p>{copy.guidance.copy}</p><a className="button button-dark" {...whatsappLinkProps(wa)}>{copy.guidance.cta}</a></div><ul className="check-list">{copy.guidance.checklist.map(x => <li key={x}><span>✓</span>{x}</li>)}</ul></div></section>
 

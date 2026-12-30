@@ -24,5 +24,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/(en|id|ja|ko|zh)", "/(en|id|ja|ko|zh)/(about|contact|terms)"],
+  matcher: [
+    "/",
+    "/(en|id|ja|ko|zh)",
+    "/(en|id|ja|ko|zh)/(about|contact|terms)",
+    "/(en|id)/(airport-transfer|car-rental-with-driver|alphard-rental-bali|hiace-rental-bali|ubud-day-tour)",
+  ],
 };
