@@ -1,0 +1,83 @@
+/* Sits opposite the floating WhatsApp button, and above it on small screens */
+.notice {
+  position: fixed;
+  z-index: 45;
+  bottom: 24px;
+  inset-inline-start: 24px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.notice p {
+  margin: 0 0 10px;
+  color: inherit;
+}
+
+.notice .title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.option {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.option input {
+  margin-top: 3px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background: #f3f4f6;
+}
+
+.actions button:focus-visible,
+.manage:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.manage {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .notice {
+    bottom: 104px;
+    inset-inline-start: 16px;
+  }
+}

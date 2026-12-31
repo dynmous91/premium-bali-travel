@@ -1,7 +1,10 @@
 "use client";
 
+import type { Placement } from "@/lib/wa-tracking/types";
 import { whatsappLinkProps } from "@/lib/whatsapp-link";
 
-export function WhatsAppButton({ url, className, children }: { url: string; className: string; children: React.ReactNode }) {
-  return <a className={className} {...whatsappLinkProps(url)}>{children}</a>;
+type Props = { url: string; placement: Placement; className: string; children: React.ReactNode };
+
+export function WhatsAppButton({ url, placement, className, children }: Props) {
+  return <a className={className} {...whatsappLinkProps(url, placement)}>{children}</a>;
 }

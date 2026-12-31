@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { SiteTracking } from "@/components/SiteTracking";
 import { WebMcpTools } from "@/components/WebMcpTools";
 import { defaultLocale, isLocale } from "@/lib/locales";
 import { siteUrl } from "@/lib/site";
@@ -76,6 +77,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           ></iframe>
         </noscript>
         {children}
+        <SiteTracking locale={isLocale(locale) ? locale : defaultLocale} />
         <WebMcpTools />
       </body>
     </html>

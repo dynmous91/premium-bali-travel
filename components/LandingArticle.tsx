@@ -29,7 +29,7 @@ export function LandingArticle({ page, locale }: { page: LandingPage; locale: La
           </div>
         ))}
       </dl>
-      <WhatsAppButton className="button button-gold" url={content.whatsappUrl}>{copy.faq.cta}</WhatsAppButton>
+      <WhatsAppButton placement="hero" className="button button-gold" url={content.whatsappUrl}>{copy.faq.cta}</WhatsAppButton>
 
       <section>
         <h2>{content.vehiclesHeading}</h2>
@@ -66,7 +66,7 @@ export function LandingArticle({ page, locale }: { page: LandingPage; locale: La
             <p>{answer}</p>
           </div>
         ))}
-        <WhatsAppButton className="button button-dark" url={content.whatsappUrl}>{copy.faq.cta}</WhatsAppButton>
+        <WhatsAppButton placement="faq" className="button button-dark" url={content.whatsappUrl}>{copy.faq.cta}</WhatsAppButton>
       </section>
 
       <section>

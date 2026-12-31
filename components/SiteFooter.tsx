@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteTrackingChoices } from "@/components/SiteTracking";
 import { phoneDisplay, whatsapp } from "@/lib/business";
 import { infoPageLabels, infoPages } from "@/lib/info-pages";
 import { isLandingLocale, landingHeadings, landingLabels, landingPages } from "@/lib/landing-pages";
@@ -40,7 +41,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           )}
           <div>
             <h4>{copy.footer.contact}</h4>
-            <a {...whatsappLinkProps(wa)}>{phoneDisplay}</a>
+            <a {...whatsappLinkProps(wa, "footer")}>{phoneDisplay}</a>
             <span>{copy.footer.hours}</span>
             {infoPages.map((page) => (
               <a key={page} href={`/${locale}/${page}`}>{infoPageLabels[locale][page]}</a>
@@ -52,10 +53,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <div>
             <a href={`/${locale}#policies`}>{copy.footer.privacy}</a>
             <a href={`/${locale}/terms`}>{copy.footer.bookingPolicy}</a>
+            <SiteTrackingChoices locale={locale} />
           </div>
         </div>
       </footer>
-      <a className="floating-wa" {...whatsappLinkProps(wa)} aria-label={copy.footer.floatingAria}>{copy.footer.floating}</a>
+      <a className="floating-wa" {...whatsappLinkProps(wa, "floating")} aria-label={copy.footer.floatingAria}>{copy.footer.floating}</a>
     </>
   );
 }

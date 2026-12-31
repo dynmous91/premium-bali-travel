@@ -1,7 +1,11 @@
+import { waLead } from "./wa-tracking/markers";
+import type { Placement } from "./wa-tracking/types";
+
 type TrackedWindow = Window & { gtag?: (...args: unknown[]) => void };
 
-/** Link props that open WhatsApp and record a Google Ads conversion. */
-export const whatsappLinkProps = (url: string) => ({
+/** Link props that open WhatsApp, record a Google Ads conversion and count the redirect. */
+export const whatsappLinkProps = (url: string, placement: Placement) => ({
+  ...waLead(placement),
   href: url,
   rel: "noreferrer",
   target: "_blank",

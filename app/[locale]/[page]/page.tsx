@@ -91,7 +91,7 @@ export default async function Page({ params }: PageProps) {
           <img src="/logo-mark.webp" alt="" aria-hidden="true" />
           <span><em>Premium</em> Bali Travel</span>
         </a>
-        <WhatsAppButton className="button button-dark header-cta" url={contactUrl}>{copy.cta}</WhatsAppButton>
+        <WhatsAppButton placement="header" className="button button-dark header-cta" url={contactUrl}>{copy.cta}</WhatsAppButton>
       </header>
       <article className="info-page">
         {landing && <LandingArticle {...landing} />}

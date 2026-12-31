@@ -10,7 +10,7 @@ export function InfoSections({ sections }: { sections: InfoSection[] }) {
       {section.paragraphs?.map((text) => <p key={text}>{text}</p>)}
       {section.link &&
         (section.link.whatsapp ? (
-          <WhatsAppButton className="button button-dark" url={section.link.url}>{section.link.label}</WhatsAppButton>
+          <WhatsAppButton placement="article" className="button button-dark" url={section.link.url}>{section.link.label}</WhatsAppButton>
         ) : (
           <a className="text-link" href={section.link.url} target="_blank" rel="noreferrer">{section.link.label} ↗</a>
         ))}
