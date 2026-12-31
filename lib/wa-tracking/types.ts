@@ -80,6 +80,8 @@ export interface CommonProperties extends Signals {
 
 export interface RedirectProperties extends CommonProperties {
   redirect_id: string;
+  /** The code in the WhatsApp message. It links a chat to this click. */
+  reference_code?: string;
   redirect_page: string;
   placement: string;
   /** The car, service, tour or activity on the card. */

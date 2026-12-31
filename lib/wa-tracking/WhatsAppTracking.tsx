@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { setTrackingAllowed } from './consent.ts';
 import { consentCopy, type ConsentLocale } from './consent-copy.ts';
 import { initWhatsAppTracking, isTrackingActive } from './index.ts';
+import { initReferenceCodes } from './reference-client.ts';
 import type { TrackingConfig } from './types.ts';
 import styles from './consent.module.css';
 
@@ -16,11 +17,12 @@ interface Props {
 const OPEN = 'wa-tracking-open';
 const never = () => () => {};
 
-/** Starts tracking on arrival. The panel shows only after a click on the footer button. */
+/** Starts tracking and the reference codes on arrival. The panel shows only after a click on the footer button. */
 export function WhatsAppTracking({ config, locale }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => initWhatsAppTracking(config), [config]);
+  useEffect(() => initReferenceCodes(config), [config]);
   useEffect(() => {
     const show = () => setOpen(true);
     window.addEventListener(OPEN, show);

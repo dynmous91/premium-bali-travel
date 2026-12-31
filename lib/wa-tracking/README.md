@@ -18,12 +18,27 @@ visitor is genuine: a human scammer uses a normal browser. Different people can 
 The same folder is used by iconicbalicars.com, premiumbalitravel.com and syababbalitour.com. Copy a change to all
 three. Each website's hostnames, phone number and routes are in its `SiteTracking.tsx`.
 
+## Reference codes
+
+Each WhatsApp message from a marked button or the booking form ends with a code, such as `Ref: K7M2-9QXA-4DTP-8WZE`.
+The same code is sent to PostHog as `reference_code` on `whatsapp_redirect`, so a chat can be matched to its click.
+
+- `/api/wa-ref` makes the code on the server and signs it with `WA_REF_SECRET`. Nobody can make a valid code without
+  that secret. The code hides the website and the minute it was made, and nothing about the visitor.
+- Check a message at iconicbalicars.com/admin/wa-check. It covers all three websites, so they need the same secret.
+- Text can always be copied. A copied code shows up because it is old, or because two chats have the same one.
+- A code proves that the message came through the website. It does not prove that the person is honest.
+- Without the secret, or when the code does not arrive in time, the message has no code and the link still works.
+  Links that are opened with the middle mouse button or copied have no code either.
+- Codes are added for visitors who turned tracking off too, but nothing is then sent to PostHog.
+
 ## Settings
 
-These are read when the website is built, so rebuild after changing one.
+The `NEXT_PUBLIC_` ones are read when the website is built, so rebuild after changing one.
 
 | Variable | Value |
 |---|---|
+| `WA_REF_SECRET` | Private. At least 32 characters, the same on all three websites. Make it with `openssl rand -hex 32`. A new value makes older codes fail the check. |
 | `NEXT_PUBLIC_WA_TRACKING_ENABLED` | `true` turns tracking on. Off by default. |
 | `NEXT_PUBLIC_POSTHOG_TOKEN` | Public project token. It starts with `phc_`; any other key is refused. |
 | `NEXT_PUBLIC_POSTHOG_REGION` | `us` (default) or `eu` |

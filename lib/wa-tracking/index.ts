@@ -1,6 +1,7 @@
 import { isTrackingAllowed, subscribeTrackingChoice } from './consent.ts';
 import { deviceCategory, pageLabel, readAttribution, resolveEnvironment } from './context.ts';
 import { itemLabel } from './markers.ts';
+import { referenceInUrl } from './reference.ts';
 import { collectSignals } from './signals.ts';
 import { getVisitorId, isVisitReported, markVisitReported } from './storage.ts';
 import { findCard, findLeadLink, isApprovedDestination } from './targets.ts';
@@ -57,7 +58,7 @@ export function initWhatsAppTracking(config: TrackingConfig, collect = collectSi
   const clickBudgetMs = config.signalBudgetMs ?? 350;
   const track: Tracker['track'] = (url, placement, item) => {
     if (!isTrackingAllowed() || !isApprovedDestination(url, config)) return;
-    submit(redirectEvent(config, placement, item), clickBudgetMs);
+    submit(redirectEvent(config, url, placement, item), clickBudgetMs);
   };
 
   /** Checks the browser once per page load and reports one visit per browser session. */
@@ -132,8 +133,9 @@ function commonProperties(config: TrackingConfig): CommonProperties {
 const label = (value: string) => (/^[a-z_]{1,40}$/.test(value) ? value : 'unknown');
 const itemProperty = (item = '') => (/^[a-z0-9-]{1,60}$/.test(item) ? { item } : {});
 
-function redirectEvent(config: TrackingConfig, placement: string, item?: string): TrackingEvent {
+function redirectEvent(config: TrackingConfig, url: string, placement: string, item?: string): TrackingEvent {
   const redirect_id = crypto.randomUUID();
+  const reference_code = referenceInUrl(url);
   return {
     name: 'whatsapp_redirect',
     id: redirect_id,
@@ -141,6 +143,7 @@ function redirectEvent(config: TrackingConfig, placement: string, item?: string)
     properties: {
       ...commonProperties(config),
       redirect_id,
+      ...(reference_code && { reference_code }),
       redirect_page: pageLabel(window.location.pathname, config),
       placement: label(placement),
       ...itemProperty(item),
