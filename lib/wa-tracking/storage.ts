@@ -1,4 +1,5 @@
 const KEY = 'wa_tracking_visitor';
+const VISIT_KEY = 'wa_tracking_visit';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -21,6 +22,23 @@ export function clearVisitorId(): void {
     localStorage.removeItem(KEY);
   } catch {
     // Storage is blocked, so there is no ID to delete
+  }
+}
+
+/** True when this browser session was already counted. Without storage, every page load counts. */
+export function isVisitReported(): boolean {
+  try {
+    return sessionStorage.getItem(VISIT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function markVisitReported(): void {
+  try {
+    sessionStorage.setItem(VISIT_KEY, '1');
+  } catch {
+    // Storage is blocked
   }
 }
 

@@ -2,14 +2,6 @@ import type { Signals, TrackingConfig } from './types.ts';
 
 type SignalConfig = Pick<TrackingConfig, 'botCheckEnabled' | 'fingerprintEnabled' | 'website'>;
 
-export const hasSignals = (config: SignalConfig) => config.botCheckEnabled || config.fingerprintEnabled;
-
-/** Downloads the libraries ahead of a click. This runs no check. */
-export function preloadSignals(config: SignalConfig): void {
-  if (config.botCheckEnabled) import('@fingerprintjs/botd').catch(() => {});
-  if (config.fingerprintEnabled) import('@fingerprintjs/fingerprintjs').catch(() => {});
-}
-
 /** Runs the enabled checks at the same time. Each one reports its own result, and a failure reports nothing. */
 export function collectSignals(config: SignalConfig, report: (result: Signals) => void): Promise<unknown> {
   const checks: Promise<Signals>[] = [];

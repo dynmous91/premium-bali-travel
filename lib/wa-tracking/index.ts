@@ -1,10 +1,10 @@
-import { consentSnapshot, readConsent, subscribeConsent } from './consent.ts';
+import { isTrackingAllowed, subscribeTrackingChoice } from './consent.ts';
 import { deviceCategory, pageLabel, readAttribution, resolveEnvironment } from './context.ts';
-import { collectSignals, hasSignals, preloadSignals } from './signals.ts';
-import { getVisitorId } from './storage.ts';
+import { collectSignals } from './signals.ts';
+import { getVisitorId, isVisitReported, markVisitReported } from './storage.ts';
 import { findLeadLink, isApprovedDestination } from './targets.ts';
 import { sendEvent } from './transport.ts';
-import type { Placement, RedirectEvent, Signals, TrackingConfig } from './types.ts';
+import type { CommonProperties, Placement, Signals, TrackingConfig, TrackingEvent } from './types.ts';
 
 interface Tracker {
   track: (url: string, placement: string, page?: string) => void;
@@ -30,35 +30,43 @@ export function initWhatsAppTracking(config: TrackingConfig, collect = collectSi
   if (!isTrackingActive(config)) return () => {};
 
   const pending = new Set<{ flush: () => void; cancel: () => void }>();
+  const signals: Signals = {};
+  let checks: 'idle' | 'running' | 'done' = 'idle';
 
-  const track: Tracker['track'] = (url, placement, page) => {
-    if (!readConsent().analytics || !isApprovedDestination(url, config)) return;
-
-    const event = createEvent(config, placement, page);
-    if (!hasSignals(config) || !readConsent().signals) {
-      sendEvent(config, event);
-      return;
-    }
-
-    const signals: Signals = {};
+  /** Sends right away once the checks are done. Until then it waits for them, up to `budgetMs`. */
+  const submit = (event: TrackingEvent, budgetMs: number, onSent = () => {}) => {
     const close = () => {
       clearTimeout(timer);
       return pending.delete(job);
     };
     const flush = () => {
-      if (!close()) return;
-      // The visitor may have changed their mind while the checks were running
-      const consent = readConsent();
-      if (!consent.analytics) return;
-      sendEvent(config, {
-        ...event,
-        properties: { ...event.properties, ...(consent.signals && signals) },
-      });
+      // The visitor may have turned tracking off while the checks were running
+      if (!close() || !isTrackingAllowed()) return;
+      Object.assign(event.properties, signals);
+      sendEvent(config, event);
+      onSent();
     };
     const job = { flush, cancel: close };
-    const timer = setTimeout(flush, config.signalBudgetMs ?? 350);
+    const timer = setTimeout(flush, budgetMs);
     pending.add(job);
-    collect(config, (result) => Object.assign(signals, result)).then(flush);
+    if (checks === 'done') flush();
+  };
+  const flushAll = () => Array.from(pending).forEach((job) => job.flush());
+
+  const track: Tracker['track'] = (url, placement, page) => {
+    if (!isTrackingAllowed() || !isApprovedDestination(url, config)) return;
+    submit(redirectEvent(config, placement, page), config.signalBudgetMs ?? 350);
+  };
+
+  /** Checks the browser once per page load and reports one visit per browser session. */
+  const onArrival = () => {
+    if (!isTrackingAllowed() || checks !== 'idle') return;
+    checks = 'running';
+    collect(config, (result) => Object.assign(signals, result)).then(() => {
+      checks = 'done';
+      guard(flushAll);
+    });
+    if (!isVisitReported()) submit(visitEvent(config), config.visitBudgetMs ?? 3000, markVisitReported);
   };
 
   const onClick = (event: MouseEvent) => {
@@ -67,18 +75,16 @@ export function initWhatsAppTracking(config: TrackingConfig, collect = collectSi
       if (link) track(link.href, link.dataset.waPlacement ?? '', link.dataset.waPage);
     });
   };
-  const flushAll = () => Array.from(pending).forEach((job) => job.flush());
-  const onConsentChange = () => {
-    const consent = readConsent();
-    if (!consent.analytics) Array.from(pending).forEach((job) => job.cancel());
-    if (consent.signals) preloadSignals(config);
+  const onChoice = () => {
+    if (isTrackingAllowed()) guard(onArrival);
+    else Array.from(pending).forEach((job) => job.cancel());
   };
 
   document.addEventListener('click', onClick);
   document.addEventListener('freeze', flushAll);
   window.addEventListener('pagehide', flushAll);
-  const unsubscribe = subscribeConsent(onConsentChange);
-  if (consentSnapshot()) onConsentChange();
+  const unsubscribe = subscribeTrackingChoice(onChoice);
+  guard(onArrival);
 
   const tracker: Tracker = {
     track,
@@ -103,23 +109,44 @@ export function trackWhatsAppRedirect(url: string, placement: Placement): void {
   guard(() => (window as TrackingWindow).__waTracking?.track(url, placement));
 }
 
-function createEvent(config: TrackingConfig, placement: string, page?: string): RedirectEvent {
-  const timestamp = new Date().toISOString();
-  const redirect_id = crypto.randomUUID();
+function commonProperties(config: TrackingConfig): CommonProperties {
   const visitor_id = getVisitorId(config.browserIdLifetimeDays ?? 30);
 
   return {
-    timestamp,
+    schema_version: 2,
+    environment: resolveEnvironment(config, window.location.hostname) ?? 'staging',
+    website: config.website,
+    ...(visitor_id && { visitor_id }),
+    device: deviceCategory(navigator.userAgent, navigator.maxTouchPoints),
+    ...readAttribution(window.location.search, document.referrer, config.campaigns),
+  };
+}
+
+function redirectEvent(config: TrackingConfig, placement: string, page?: string): TrackingEvent {
+  const redirect_id = crypto.randomUUID();
+  return {
+    name: 'whatsapp_redirect',
+    id: redirect_id,
+    timestamp: new Date().toISOString(),
     properties: {
-      schema_version: 1,
-      environment: resolveEnvironment(config, window.location.hostname) ?? 'staging',
-      website: config.website,
+      ...commonProperties(config),
       redirect_id,
-      ...(visitor_id && { visitor_id }),
       redirect_page: pageLabel(page ?? window.location.pathname, config),
       placement: /^[a-z_]{1,40}$/.test(placement) ? placement : 'unknown',
-      device: deviceCategory(navigator.userAgent, navigator.maxTouchPoints),
-      ...readAttribution(window.location.search, document.referrer, config.campaigns),
+    },
+  };
+}
+
+function visitEvent(config: TrackingConfig): TrackingEvent {
+  const visit_id = crypto.randomUUID();
+  return {
+    name: 'website_visit',
+    id: visit_id,
+    timestamp: new Date().toISOString(),
+    properties: {
+      ...commonProperties(config),
+      visit_id,
+      landing_page: pageLabel(window.location.pathname, config),
     },
   };
 }

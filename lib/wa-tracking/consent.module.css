@@ -25,18 +25,6 @@
   font-weight: 700;
 }
 
-.option {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin-bottom: 12px;
-  cursor: pointer;
-}
-
-.option input {
-  margin-top: 3px;
-}
-
 .actions {
   display: flex;
   gap: 8px;

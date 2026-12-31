@@ -22,12 +22,6 @@ export type Placement =
 
 export type Environment = 'production' | 'staging';
 
-export interface Consent {
-  analytics: boolean;
-  /** Separate permission for the bot check and the browser fingerprint. */
-  signals: boolean;
-}
-
 export interface TrackingConfig {
   /** Canonical hostname, such as `premiumbalitravel.com`. */
   website: string;
@@ -49,7 +43,10 @@ export interface TrackingConfig {
   localePrefixes?: string[];
   /** Approved `utm_campaign` values. */
   campaigns: string[];
+  /** How long a WhatsApp click may wait for the browser checks. */
   signalBudgetMs?: number;
+  /** How long the visit event may wait for the browser checks. */
+  visitBudgetMs?: number;
   browserIdLifetimeDays?: number;
 }
 
@@ -58,21 +55,34 @@ export interface Signals {
   fingerprint_key?: string;
 }
 
-export interface RedirectProperties extends Signals {
-  schema_version: 1;
+export interface CommonProperties extends Signals {
+  schema_version: 2;
   environment: Environment;
   website: string;
-  redirect_id: string;
   visitor_id?: string;
-  redirect_page: string;
-  placement: string;
   device: 'Mobile' | 'Tablet' | 'Desktop' | 'Unknown';
   traffic_source: string;
   medium?: string;
   campaign?: string;
 }
 
-export interface RedirectEvent {
-  timestamp: string;
-  properties: RedirectProperties;
+export interface RedirectProperties extends CommonProperties {
+  redirect_id: string;
+  redirect_page: string;
+  placement: string;
 }
+
+export interface VisitProperties extends CommonProperties {
+  visit_id: string;
+  landing_page: string;
+}
+
+interface EventBase {
+  /** Identifies this one event. Used when the browser has no visitor ID. */
+  id: string;
+  timestamp: string;
+}
+
+export type TrackingEvent =
+  | (EventBase & { name: 'whatsapp_redirect'; properties: RedirectProperties })
+  | (EventBase & { name: 'website_visit'; properties: VisitProperties });

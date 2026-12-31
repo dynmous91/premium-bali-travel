@@ -1,4 +1,4 @@
-import type { Environment, RedirectProperties, TrackingConfig } from './types.ts';
+import type { Environment, CommonProperties, TrackingConfig } from './types.ts';
 
 export const UNKNOWN = 'unknown';
 
@@ -69,7 +69,7 @@ export function readAttribution(
   search: string,
   referrer: string,
   campaigns: string[],
-): Pick<RedirectProperties, 'traffic_source' | 'medium' | 'campaign'> {
+): Pick<CommonProperties, 'traffic_source' | 'medium' | 'campaign'> {
   const params = new URLSearchParams(search);
   const source = approved(params.get('utm_source'), SOURCES);
   const medium = approved(params.get('utm_medium'), MEDIUMS);
@@ -92,7 +92,7 @@ function referrerSource(referrer: string): string {
 }
 
 /** Approximate device category. The user agent is read here and never sent. */
-export function deviceCategory(userAgent: string, touchPoints: number): RedirectProperties['device'] {
+export function deviceCategory(userAgent: string, touchPoints: number): CommonProperties['device'] {
   if (!userAgent) return 'Unknown';
   // iPadOS reports itself as a Mac
   if (/iPad|Tablet|PlayBook|Silk/i.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) return 'Tablet';

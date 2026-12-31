@@ -1,34 +1,30 @@
-import type { Consent } from './types.ts';
 import { clearVisitorId } from './storage.ts';
 
+/** The key keeps its first name, so visitors who already said no stay opted out. */
 const KEY = 'wa_tracking_consent';
 const CHANGED = 'wa-tracking-consent';
 
 /** Used when the browser blocks storage. The choice then lasts until the page is reloaded. */
 let memory = '';
 
-/** The saved choice as text, or an empty string when the visitor has not chosen. */
-export function consentSnapshot(): string {
+/** Tracking is on for everyone except visitors who turned it off. */
+export function isTrackingAllowed(): boolean {
+  let saved = memory;
   try {
-    return localStorage.getItem(KEY) ?? memory;
+    saved = localStorage.getItem(KEY) ?? memory;
   } catch {
-    return memory;
+    // Storage is blocked, so only the choice made on this page is known
+  }
+  try {
+    return JSON.parse(saved)?.analytics !== false;
+  } catch {
+    return true;
   }
 }
 
-export function readConsent(): Consent {
-  try {
-    const saved = JSON.parse(consentSnapshot()) as Partial<Consent> | null;
-    const analytics = saved?.analytics === true;
-    return { analytics, signals: analytics && saved?.signals === true };
-  } catch {
-    return { analytics: false, signals: false };
-  }
-}
-
-/** Saves the choice. Withdrawing analytics permission also deletes the browser ID. */
-export function writeConsent({ analytics, signals }: Consent): void {
-  memory = JSON.stringify({ analytics, signals: analytics && signals });
+/** Saves the choice. Turning tracking off also deletes the browser ID. */
+export function setTrackingAllowed(allowed: boolean): void {
+  memory = JSON.stringify({ analytics: allowed });
   try {
     localStorage.setItem(KEY, memory);
   } catch {
@@ -39,11 +35,11 @@ export function writeConsent({ analytics, signals }: Consent): void {
       // Storage is blocked, so nothing was saved
     }
   }
-  if (!analytics) clearVisitorId();
+  if (!allowed) clearVisitorId();
   window.dispatchEvent(new Event(CHANGED));
 }
 
-export function subscribeConsent(onChange: () => void): () => void {
+export function subscribeTrackingChoice(onChange: () => void): () => void {
   window.addEventListener(CHANGED, onChange);
   window.addEventListener('storage', onChange);
   return () => {

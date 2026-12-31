@@ -1,4 +1,4 @@
-import type { RedirectEvent, TrackingConfig } from './types.ts';
+import type { TrackingConfig, TrackingEvent } from './types.ts';
 
 /**
  * Sends one event through PostHog's single-event endpoint. Only this file knows the PostHog format.
@@ -7,19 +7,17 @@ import type { RedirectEvent, TrackingConfig } from './types.ts';
  */
 export function sendEvent(
   { posthogToken, region }: Pick<TrackingConfig, 'posthogToken' | 'region'>,
-  { timestamp, properties }: RedirectEvent,
+  { name, id, timestamp, properties }: TrackingEvent,
 ): void {
-  const { website, visitor_id, redirect_id } = properties;
-
   try {
     fetch(`https://${region}.i.posthog.com/i/v0/e/`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
         api_key: posthogToken,
-        event: 'whatsapp_redirect',
+        event: name,
         timestamp,
-        distinct_id: `${website}:${visitor_id ?? redirect_id}`,
+        distinct_id: `${properties.website}:${properties.visitor_id ?? id}`,
         properties: { ...properties, $process_person_profile: false },
       }),
       keepalive: true,
