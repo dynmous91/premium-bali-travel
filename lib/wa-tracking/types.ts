@@ -20,6 +20,18 @@ export type Placement =
   | 'vehicle_detail'
   | 'vehicle_finder';
 
+/** Kinds of cards whose links and buttons are counted. */
+export type CardType =
+  | 'activity_card'
+  | 'banner'
+  | 'gallery'
+  | 'guide_card'
+  | 'page_card'
+  | 'service_card'
+  | 'tour_card'
+  | 'vehicle_card'
+  | 'vehicle_detail';
+
 export type Environment = 'production' | 'staging';
 
 export interface TrackingConfig {
@@ -70,11 +82,20 @@ export interface RedirectProperties extends CommonProperties {
   redirect_id: string;
   redirect_page: string;
   placement: string;
+  /** The car, service, tour or activity on the card. */
+  item?: string;
 }
 
 export interface VisitProperties extends CommonProperties {
   visit_id: string;
   landing_page: string;
+}
+
+export interface CardProperties extends CommonProperties {
+  card_click_id: string;
+  page: string;
+  card: string;
+  item?: string;
 }
 
 interface EventBase {
@@ -85,4 +106,5 @@ interface EventBase {
 
 export type TrackingEvent =
   | (EventBase & { name: 'whatsapp_redirect'; properties: RedirectProperties })
-  | (EventBase & { name: 'website_visit'; properties: VisitProperties });
+  | (EventBase & { name: 'website_visit'; properties: VisitProperties })
+  | (EventBase & { name: 'card_click'; properties: CardProperties });

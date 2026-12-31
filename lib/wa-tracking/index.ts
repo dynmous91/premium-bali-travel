@@ -1,13 +1,14 @@
 import { isTrackingAllowed, subscribeTrackingChoice } from './consent.ts';
 import { deviceCategory, pageLabel, readAttribution, resolveEnvironment } from './context.ts';
+import { itemLabel } from './markers.ts';
 import { collectSignals } from './signals.ts';
 import { getVisitorId, isVisitReported, markVisitReported } from './storage.ts';
-import { findLeadLink, isApprovedDestination } from './targets.ts';
+import { findCard, findLeadLink, isApprovedDestination } from './targets.ts';
 import { sendEvent } from './transport.ts';
 import type { CommonProperties, Placement, Signals, TrackingConfig, TrackingEvent } from './types.ts';
 
 interface Tracker {
-  track: (url: string, placement: string, page?: string) => void;
+  track: (url: string, placement: string, item?: string) => void;
   destroy: () => void;
 }
 
@@ -53,9 +54,10 @@ export function initWhatsAppTracking(config: TrackingConfig, collect = collectSi
   };
   const flushAll = () => Array.from(pending).forEach((job) => job.flush());
 
-  const track: Tracker['track'] = (url, placement, page) => {
+  const clickBudgetMs = config.signalBudgetMs ?? 350;
+  const track: Tracker['track'] = (url, placement, item) => {
     if (!isTrackingAllowed() || !isApprovedDestination(url, config)) return;
-    submit(redirectEvent(config, placement, page), config.signalBudgetMs ?? 350);
+    submit(redirectEvent(config, placement, item), clickBudgetMs);
   };
 
   /** Checks the browser once per page load and reports one visit per browser session. */
@@ -72,7 +74,12 @@ export function initWhatsAppTracking(config: TrackingConfig, collect = collectSi
   const onClick = (event: MouseEvent) => {
     guard(() => {
       const link = findLeadLink(event);
-      if (link) track(link.href, link.dataset.waPlacement ?? '', link.dataset.waPage);
+      const card = findCard(event);
+      if (link && isApprovedDestination(link.href, config)) {
+        track(link.href, link.dataset.waPlacement ?? '', card?.dataset.trackItem);
+      } else if (card && isTrackingAllowed()) {
+        submit(cardEvent(config, card.dataset.trackCard ?? '', card.dataset.trackItem), clickBudgetMs);
+      }
     });
   };
   const onChoice = () => {
@@ -105,8 +112,8 @@ export function initWhatsAppTracking(config: TrackingConfig, collect = collectSi
  * For buttons that open WhatsApp from JavaScript. Call it once, right before the navigation.
  * Never use it for a link that is marked with `waLead`, because that click is already counted.
  */
-export function trackWhatsAppRedirect(url: string, placement: Placement): void {
-  guard(() => (window as TrackingWindow).__waTracking?.track(url, placement));
+export function trackWhatsAppRedirect(url: string, placement: Placement, itemName = ''): void {
+  guard(() => (window as TrackingWindow).__waTracking?.track(url, placement, itemLabel(itemName)));
 }
 
 function commonProperties(config: TrackingConfig): CommonProperties {
@@ -122,7 +129,10 @@ function commonProperties(config: TrackingConfig): CommonProperties {
   };
 }
 
-function redirectEvent(config: TrackingConfig, placement: string, page?: string): TrackingEvent {
+const label = (value: string) => (/^[a-z_]{1,40}$/.test(value) ? value : 'unknown');
+const itemProperty = (item = '') => (/^[a-z0-9-]{1,60}$/.test(item) ? { item } : {});
+
+function redirectEvent(config: TrackingConfig, placement: string, item?: string): TrackingEvent {
   const redirect_id = crypto.randomUUID();
   return {
     name: 'whatsapp_redirect',
@@ -131,8 +141,25 @@ function redirectEvent(config: TrackingConfig, placement: string, page?: string)
     properties: {
       ...commonProperties(config),
       redirect_id,
-      redirect_page: pageLabel(page ?? window.location.pathname, config),
-      placement: /^[a-z_]{1,40}$/.test(placement) ? placement : 'unknown',
+      redirect_page: pageLabel(window.location.pathname, config),
+      placement: label(placement),
+      ...itemProperty(item),
+    },
+  };
+}
+
+function cardEvent(config: TrackingConfig, card: string, item?: string): TrackingEvent {
+  const card_click_id = crypto.randomUUID();
+  return {
+    name: 'card_click',
+    id: card_click_id,
+    timestamp: new Date().toISOString(),
+    properties: {
+      ...commonProperties(config),
+      card_click_id,
+      page: pageLabel(window.location.pathname, config),
+      card: label(card),
+      ...itemProperty(item),
     },
   };
 }

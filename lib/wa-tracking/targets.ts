@@ -37,6 +37,14 @@ export function isApprovedDestination(href: string, { phones, shortLinkCodes = [
   }
 }
 
+/** The card around a link or button that was clicked, or null when the click was somewhere else. */
+export function findCard(event: MouseEvent): HTMLElement | null {
+  // A cancelled click still counts: Next.js cancels it to change the page itself
+  if (event.button !== 0) return null;
+  const target = event.target as Element | null;
+  return target?.closest?.('a, button')?.closest<HTMLElement>('[data-track-card]') ?? null;
+}
+
 /** The marked link that a click will follow, or null when the click must not be counted. */
 export function findLeadLink(event: MouseEvent): HTMLAnchorElement | null {
   if (event.defaultPrevented || event.button !== 0) return null;

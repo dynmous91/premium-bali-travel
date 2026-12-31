@@ -1,12 +1,14 @@
 # WhatsApp redirect tracking
 
-Sends two events to PostHog:
+Sends three events to PostHog:
 
 - `website_visit`: once per browser session, on arrival. Carries the bot check and the browser fingerprint.
 - `whatsapp_redirect`: each time a visitor uses a WhatsApp button. It means a contact attempt. It does not show that a
-  message was sent or a booking was made.
+  message was sent or a booking was made. On a card, `item` names the car, service, tour or activity.
+- `card_click`: each time a visitor uses another link or button on a card, such as its details, photos or options.
+  Carries `card` (the kind), `item` and `page`.
 
-Both carry the same `visitor_id`, `bot_detected` and `fingerprint_key`, so a click can be traced to its visit.
+All carry the same `visitor_id`, `bot_detected` and `fingerprint_key`, so clicks can be traced to their visit.
 Tracking starts without asking. Visitors can turn it off with the footer button, and that choice is kept. This differs
 from the original specification, which asked for permission first; it was changed at the owner's request.
 
@@ -37,7 +39,9 @@ While tracking is off, the footer button is hidden too.
 - Link: spread `waLead('<placement>')` on the `<a>` or `<Link>`.
 - JavaScript redirect: call `trackWhatsAppRedirect(url, '<placement>')` right before opening WhatsApp.
 
-Never do both for the same button. New placements go in `types.ts`, new routes in `SiteTracking.tsx`.
+- Card: spread `trackCard('<kind>', '<name>')` on its outer element. Use a name that is the same in every language.
+
+Never do the first two for the same button. New placements go in `types.ts`, new routes in `SiteTracking.tsx`.
 
 ## Location
 
