@@ -28,8 +28,10 @@ The same code is sent to PostHog as `reference_code` on `whatsapp_redirect`, so 
 - Check a message at iconicbalicars.com/admin/wa-check. It covers all three websites, so they need the same secret.
 - Text can always be copied. A copied code shows up because it is old, or because two chats have the same one.
 - A code proves that the message came through the website. It does not prove that the person is honest.
-- Without the secret, or when the code does not arrive in time, the message has no code and the link still works.
-  Links that are opened with the middle mouse button or copied have no code either.
+- The code is added to every link that opens our number, marked or not, also when it is opened in a new tab or copied.
+- When the code did not arrive before the click, the link goes through `/api/wa-ref?to=`, which adds one. That click is
+  sent to PostHog without `reference_code`.
+- Without the secret the message has no code and the link still works. `wa.me/message/` links cannot hold a code.
 - Codes are added for visitors who turned tracking off too, but nothing is then sent to PostHog.
 
 ## Settings

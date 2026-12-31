@@ -1,4 +1,5 @@
-import { findReference } from './reference.ts';
+import { findReference, withReference } from './reference.ts';
+import { isApprovedDestination } from './targets.ts';
 
 /**
  * Makes and checks reference codes. Use it on the server only: whoever has WA_REF_SECRET can make codes.
@@ -32,6 +33,22 @@ export async function createReference(website: string, now = Date.now()): Promis
   const payload = [(minute >> 16) & 255, (minute >> 8) & 255, minute & 255, ...random];
   const signature = await sign(secret, website, payload);
   return encode([...signature, ...(await crypt(secret, website, signature, payload))]);
+}
+
+const HEADERS = { 'Cache-Control': 'no-store' };
+
+/** Gives the browser one code for its next message. Empty while WA_REF_SECRET is not set. */
+export async function referenceResponse(website: string): Promise<Response> {
+  const code = await createReference(website);
+  return code ? Response.json({ code }, { headers: HEADERS }) : new Response(null, { status: 204, headers: HEADERS });
+}
+
+/** Opens the WhatsApp link in `?to=` with a code. Only our own numbers are allowed, so it cannot lead elsewhere. */
+export async function referenceRedirect(request: Request, website: string, phones: string[]): Promise<Response> {
+  const to = new URL(request.url).searchParams.get('to') ?? '';
+  if (!isApprovedDestination(to, { phones })) return new Response('Unknown destination', { status: 400, headers: HEADERS });
+  const location = withReference(to, await createReference(website));
+  return new Response(null, { status: 302, headers: { ...HEADERS, Location: location } });
 }
 
 /** Looks for a code in a message and tries each website. */

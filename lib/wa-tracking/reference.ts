@@ -1,5 +1,8 @@
 /** The reference code at the end of a WhatsApp message. Safe in the browser: it cannot make or check codes. */
 const CODE = /\b[0-9A-Z]{4}(?:-[0-9A-Z]{4}){3}\b/gi;
+const ENDING = /\s*Ref: [0-9A-Z]{4}(?:-[0-9A-Z]{4}){3}$/;
+
+export const REFERENCE_ENDPOINT = '/api/wa-ref';
 
 /** Last code in a text, because the website always adds it at the end. */
 export function findReference(text: string): string | undefined {
@@ -15,13 +18,13 @@ export function referenceInUrl(href: string): string | undefined {
   }
 }
 
-/** Adds the code to the message of a WhatsApp link. A link without a message stays as it is. */
+/** Adds the code to the message of a WhatsApp link, or replaces the one it has. Short links cannot hold a message. */
 export function withReference(href: string, code: string | undefined): string {
   const url = new URL(href);
-  const text = url.searchParams.get('text');
-  if (!code || !text) return href;
+  if (!code || url.pathname.startsWith('/message/')) return href;
+  const text = (url.searchParams.get('text') ?? '').replace(ENDING, '');
 
-  url.searchParams.set('text', `${text}\n\nRef: ${code}`);
+  url.searchParams.set('text', `${text}\n\nRef: ${code}`.trim());
   // WhatsApp apps can show the "+" that URLSearchParams uses for a space
   url.search = Array.from(url.searchParams, (pair) => pair.map(encodeURIComponent).join('=')).join('&');
   return url.href;
